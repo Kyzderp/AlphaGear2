@@ -563,7 +563,69 @@ function AG.InsertItemInGearSet(setId, slot, newId, newLink, newEquipType)
     AG.handlePostChangeGearSetItems(setId)
 end
 
---- creates buttons for gear and skill
+function AG.OnGearButtonMouseDown(self, button, ctrl, alt, shift)
+    local nr = self.nr
+    local x = self.index
+    if button == 2 then
+        -- clear slected gear set item
+        if AGD.GetProfile().gear[nr][x] ~= 0 then
+            AG.handlePreChangeGearSetItems(nr)
+            AGD.GetProfile().gear[nr][x] = { id = 0, link = 0 }
+            AG.handlePostChangeGearSetItems(nr)
+            AG.ShowButton(self)
+        end
+    elseif shift then
+        if button == 1 then
+            -- insert single item into gear set
+            local id = 0
+            local link = 0
+            local equipType = 0
+
+            if GetItemInstanceId(BAG_WORN, SLOTS[x][1]) then
+                id, equipType, link = AG.GetIdTypeAndLink(BAG_WORN, SLOTS[x][1])
+            end
+
+            AG.InsertItemInGearSet(nr, x, id, link, equipType)
+            AG.ShowButton(self)
+        end
+    elseif button == 1 then
+        -- equip single item
+        AG.LoadItem(nr, x)
+    end
+end
+
+function AG.OnSkillButtonMouseDown(self, button, ctrl, alt, shift)
+    local nr = self.nr
+    local x = self.index
+    if button == 2 then
+        -- clear skill
+        AGD.GetProfile().skillbars[nr][x] = nil
+        AG.ShowButton(self)
+    elseif shift then
+        if button == 1 then
+            local abilityId = GetSlotBoundId(x+2)
+            local baseAbilityId = 0
+
+            -- Updated for scribing
+            if abilityId ~= 0 then
+                if IsCraftedAbilitySkill(GetSkillAbilityIndicesFromCraftedAbilityId(abilityId)) then
+                    -- Crafted skill, the abilityId returned is the "CraftedAbilityID" which is like the base ID
+                    baseAbilityId = abilityId
+                else
+                    -- Normal skill,
+                    baseAbilityId = AG.GetBaseAbilityId(abilityId)
+                end
+            end
+
+            AGD.GetProfile().skillbars[nr][x] = baseAbilityId
+            AG.ShowButton(self)
+        end
+    elseif button == 1 then
+        AG.LoadSkill(nr,x)
+    end
+end
+
+--- creates buttons for gear and skill with names like AG_Edit_Gear_1
 -- @param p Parent
 -- @param name One of "Button" == button in gear- or skill-set, "edit" == button in edit-panel
 -- @param btn One of 'Gear', 'Skill'
@@ -571,104 +633,36 @@ end
 -- @param x number of slot in set
 -- @param isEditPanel whether it's part of edit panel
 function AG.DrawButton(p, name, btn, nr, x, xpos, ypos, isEditPanel)
-    -- TODO
-    c.isEditPanel = isEditPanel
-
-    -- creates buttons with names like
-    -- AG_Edit_Gear_1
-    local c = WM:CreateControl('AG_'..name..'_'..btn..'_'..nr..'_'..x, p, CT_BUTTON)
-    if isEditPanel then c:SetAnchor(TOPLEFT, p, TOPLEFT, xpos, ypos) else c:SetAnchor(LEFT, p, LEFT, xpos, ypos) end
-    c:SetDrawTier(1)
-    c:SetDimensions(40,40)
-    c:SetMouseOverTexture('AlphaGear/asset/light.dds')
-    c:SetHandler('OnMouseEnter',function(self) AG.Tooltip(self,true,isEditPanel) end)
-    c:SetHandler('OnMouseExit',function(self) AG.Tooltip(self,false,isEditPanel) end)
-
-    local b = WM:CreateControl('AG_'..name..'_'..btn..'_'..nr..'_'..x..'Bg', c, CT_BACKDROP)
-    b:SetAnchor(CENTER, c, CENTER, 0, 0)
-    b:SetDimensions(44,44)
-    b:SetCenterColor(0,0,0,0.2)
-
-    if name == 'Button' and btn == AG.MODE_GEAR then
-        b:SetEdgeColor(AG.GetItemBorderColor(nr, x))
+    local controlName = "AG_" .. name .. "_" .. btn .. "_" .. nr .. "_" .. x
+    local c
+    if (isEditPanel) then
+        c = WM:CreateControlFromVirtual(
+            controlName,
+            p,
+            "AG_EditPanelIconButton_Template",
+            "")
+        c:SetAnchor(TOPLEFT, p, TOPLEFT, xpos, ypos)
     else
-        -- no border
-        b:SetEdgeColor(0, 0, 0, 0)
+        c = WM:CreateControlFromVirtual(
+            controlName,
+            p,
+            "AG_IconButton_Template",
+            "")
+        c:SetAnchor(LEFT, p, LEFT, xpos, ypos)
+    end
+    c.isEditPanel = isEditPanel
+    c.nr = nr
+    c.index = x
+    c.mode = btn
+
+    -- Gear border color only in non-edit panel
+    if name == 'Button' and btn == AG.MODE_GEAR then
+        c:GetNamedChild("Bg"):SetEdgeColor(AG.GetItemBorderColor(nr, x))
+    else
+        c:GetNamedChild("Bg"):SetEdgeColor(0, 0, 0, 0)
     end
 
-    b:SetEdgeTexture('',1,1,2)
-    b:SetInsets(2,2,-2,-2)
-
-    if not isEditPanel then
-        c:SetClickSound('Click')
-        c:EnableMouseButton(2,true)
-        c:SetHandler('OnReceiveDrag',function(self) AG.OnDragReceive(self) end)
-
-        if btn == AG.MODE_GEAR then
-            c:SetHandler('OnMouseDown',
-                function(self, button, ctrl, alt, shift)
-                    if button == 2 then
-                        -- cleer slected gear set item
-                        if AGD.GetProfile().gear[nr][x] ~= 0 then
-                            AG.handlePreChangeGearSetItems(nr)
-                            AGD.GetProfile().gear[nr][x] = { id = 0, link = 0 }
-                            AG.handlePostChangeGearSetItems(nr)
-                            AG.ShowButton(self)
-                        end
-                    elseif shift then
-                        if button == 1 then
-                            -- insert single item into gear set
-                            local id = 0
-                            local link = 0
-                            local equipType = 0
-
-                            if GetItemInstanceId(BAG_WORN, SLOTS[x][1]) then
-                                id, equipType, link = AG.GetIdTypeAndLink(BAG_WORN, SLOTS[x][1])
-                            end
-
-                            AG.InsertItemInGearSet(nr, x, id, link, equipType)
-                            AG.ShowButton(self)
-                        end
-                    elseif button == 1 then
-                        -- equip single item
-                        AG.LoadItem(nr, x)
-                    end
-                end
-            )
-        end
-
-        if btn == AG.MODE_SKILL then
-            c:SetHandler('OnMouseDown',
-                function(self,button,ctrl,alt,shift)
-                    if button == 2 then
-                        -- clear skill
-                        AGD.GetProfile().skillbars[nr][x] = nil
-                        AG.ShowButton(self)
-                    elseif shift then
-                        if button == 1 then
-                            local abilityId = GetSlotBoundId(x+2)
-                            local baseAbilityId = 0
-
-                            -- Updated for scribing
-                            if abilityId ~= 0 then
-                                if IsCraftedAbilitySkill(GetSkillAbilityIndicesFromCraftedAbilityId(abilityId)) then
-                                    -- Crafted skill, the abilityId returned is the "CraftedAbilityID" which is like the base ID
-                                    baseAbilityId = abilityId
-                                else
-                                    -- Normal skill,
-                                    baseAbilityId = AG.GetBaseAbilityId(abilityId)
-                                end
-                            end
-
-                            AGD.GetProfile().skillbars[nr][x] = baseAbilityId
-                            AG.ShowButton(self)
-                        end
-                    elseif button == 1 then
-                        AG.LoadSkill(nr,x)
-                    end
-                end
-            )
-        end
+    if (not isEditPanel) then
         AG.ShowButton(c)
     end
 end

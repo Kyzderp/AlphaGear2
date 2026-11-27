@@ -709,14 +709,18 @@
         AG.Tooltip(self, false, self.isEditPanel)
       </OnMouseExit>
       <OnMouseDown>
-        -- TODO
+        if (self.mode == "Gear") then
+          AG.OnGearButtonMouseDown(self, button, ctrl, alt, shift)
+        else
+          AG.OnSkillButtonMouseDown(self, button, ctrl, alt, shift)
+        end
       </OnMouseDown>
       <OnReceiveDrag>
         AG.OnDragReceive(self)
       </OnReceiveDrag>
       <Controls>
         <Backdrop name="$(parent)Bg" centerColor="33000000" edgeColor="00000000">
-          <Edge edgeSize="1"/>
+          <Edge edgeSize="2"/>
           <Dimensions x="44" y="44"/>
           <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
           <Insets left="2" top="2" right="-2" bottom="-2" />
@@ -735,7 +739,7 @@
       </OnMouseExit>
       <Controls>
         <Backdrop name="$(parent)Bg" centerColor="33000000" edgeColor="00000000">
-          <Edge edgeSize="1"/>
+          <Edge edgeSize="2"/>
           <Dimensions x="44" y="44"/>
           <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
           <Insets left="2" top="2" right="-2" bottom="-2" />
