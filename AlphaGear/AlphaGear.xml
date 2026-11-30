@@ -701,7 +701,6 @@
       <Dimensions x="40" y="40"/>
       <Textures mouseOver="AlphaGear/asset/light.dds"/>
       <MouseButton button="2" enabled="true"/>
-      <OnClicked>AG.OnProfileActionsClicked(self)</OnClicked>
       <OnMouseEnter>
         AG.Tooltip(self, true, self.isEditPanel)
       </OnMouseEnter>

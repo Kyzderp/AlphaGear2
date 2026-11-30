@@ -4,7 +4,7 @@ Dialog to import from other servers, accounts, or characters
 
 --]]
 AGImportDlg = {}
-local AGD = AlphaGearDatabase
+local AGD = AG.Database
 
 
 ------------------------------------------------------

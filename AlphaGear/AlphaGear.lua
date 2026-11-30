@@ -1,10 +1,11 @@
-AG = {} -- not very unique, but at this point changing it might break other addons' integrations
-AlphaGearDatabase = {} -- data-accessing functions
-local AGD = AlphaGearDatabase
+AG = { -- not very unique, but at this point changing it might break other addons' integrations
+    Database = {}, -- data-accessing functions
+}
+local AGD = AG.Database
 
 AG.name = 'AlphaGear'
 AG.displayname = 'AlphaGear 2'
-AG.version = 'v8.0.0-alpha2'
+AG.version = 'v8.0.0-alpha3'
 AG.author = 'mesota, Kyzeragon'
 AG.init = false
 AG.pendingSet = -1
@@ -3373,6 +3374,7 @@ end
 
 function AG.setupMarkSetItems()
     -- TODO: handle
+    -- KyzTODO: don't think this was ever finished from previous owner
     local markItems = AG.isMarkSetItemsInBag()
 end
 
@@ -4330,7 +4332,7 @@ end
 
 local function ImportProfile(accountName, charId, profileId)
     local otherChar = AGD.GetAccountTable(accountName)[charId]
-    local otherProfile = otherChar.profiles[profileId] -- TODO: what if other account isn't migrated?
+    local otherProfile = otherChar.profiles[profileId]
     local currentProfile = AGD.GetProfile()
     msg(zo_strformat("Importing profile <<1>> (<<2>>) from <<3>> <<4>> (<<5>>)", otherProfile.name, profileId, accountName, otherChar.characterName, charId))
 
@@ -4584,7 +4586,7 @@ function AG.OnDeleteGearClicked(index)
         msg(zo_strformat("Removed gear set <<1>>", index))
         DrawSets()
         UpdateGearButtons(index)
-        AG.UpdateEditPanel() -- TODO
+        AG.UpdateEditPanel()
     end)
 end
 
@@ -4605,7 +4607,7 @@ function AG.OnDeleteSkillbarClicked(index)
         msg(zo_strformat("Removed skillbar <<1>>", removedIndex))
         DrawSets()
         UpdateSkillButtons(index)
-        AG.UpdateEditPanel() -- TODO
+        AG.UpdateEditPanel()
     end)
 end
 

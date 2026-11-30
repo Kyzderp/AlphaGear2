@@ -1,4 +1,4 @@
-local AGD = AlphaGearDatabase
+local AGD = AG.Database
 
 local function IsEmpty(val)
     return val == nil or val == 0 or val == false
@@ -239,7 +239,6 @@ local function DeleteAllNonContiguous()
     end
 end
 AGD.DeleteAllNonContiguous = DeleteAllNonContiguous
--- /script AlphaGearDatabase.DeleteAllNonContiguous()
 
 local function MigrateData()
     local isNew = false

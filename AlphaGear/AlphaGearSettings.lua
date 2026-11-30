@@ -1,4 +1,4 @@
-local AGD = AlphaGearDatabase
+local AGD = AG.Database
 
 -- Constants for options
 

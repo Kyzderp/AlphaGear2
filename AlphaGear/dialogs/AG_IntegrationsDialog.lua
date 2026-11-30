@@ -467,7 +467,7 @@ function AGIntDlg:Setup(control)
     trace('AGIntDlg:Setup()')
 
     AGIntDlg.currentBuildNr = control.data.buildNr
-    AGIntDlg.currentBuildData = AlphaGearDatabase.GetProfile().builds[AGIntDlg.currentBuildNr]
+    AGIntDlg.currentBuildData = AG.Database.GetProfile().builds[AGIntDlg.currentBuildNr]
     AGIntDlg.currentBuildName = control.data.buildName
 
     -- setup common data
