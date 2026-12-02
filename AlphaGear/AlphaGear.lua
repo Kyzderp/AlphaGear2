@@ -1490,11 +1490,18 @@ function AG.GetAvailableEquipmentCache()
 
             if bankingBag == BAG_BANK then
                 -- we're using a normal banker
-                AVAIL_EQUIPMENT_CACHE = SHARED_INVENTORY:GenerateFullSlotData(comparator, BAG_BACKPACK, BAG_WORN, BAG_BANK, BAG_SUBSCRIBER_BANK)
+                if (IsCurrentCampaignVengeanceRuleset()) then
+                    -- Not completely supported. AG2 saves gear pieces by ID and item link. Every time player loads into vengeance, the items are new, so the IDs don't match. By adding the Vengeance bags here, gear setups will at least work for the session
+                    AVAIL_EQUIPMENT_CACHE = SHARED_INVENTORY:GenerateFullSlotData(comparator, BAG_BACKPACK, BAG_WORN, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_VENGEANCE)
+                else
+                    AVAIL_EQUIPMENT_CACHE = SHARED_INVENTORY:GenerateFullSlotData(comparator, BAG_BACKPACK, BAG_WORN, BAG_BANK, BAG_SUBSCRIBER_BANK)
+                end
             else
                 -- we're using a house bank
                 AVAIL_EQUIPMENT_CACHE = SHARED_INVENTORY:GenerateFullSlotData(comparator, BAG_BACKPACK, BAG_WORN, bankingBag)
             end
+        elseif (IsCurrentCampaignVengeanceRuleset()) then
+            AVAIL_EQUIPMENT_CACHE = SHARED_INVENTORY:GenerateFullSlotData(comparator, BAG_BACKPACK, BAG_WORN, BAG_VENGEANCE)
         else
             AVAIL_EQUIPMENT_CACHE = SHARED_INVENTORY:GenerateFullSlotData(comparator, BAG_BACKPACK, BAG_WORN)
         end
