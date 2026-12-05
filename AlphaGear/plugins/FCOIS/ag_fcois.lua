@@ -251,12 +251,15 @@ function AGplugFCOIS.computeChangeCore(usageMap, buildIdsToIgnore, oldIconId, ne
 	end
 
 	if removeOldIcon or addNewIcon then
+		-- AlphaGear saves gear items by unique ID (see: GetIdTypeAndLink()) but FCOIS appears to no longer work for unique IDs, even when using UseTemporaryUniqueIds()
+		local instanceId = GetItemInstanceId(AG.GetItemFromBag(item.id))
+
 		if removeOldIcon then
-			table.insert(changeSet, {item, oldIconId, false})
+			table.insert(changeSet, {instanceId, oldIconId, false, item.link})
 		end
 
 		if addNewIcon then
-			table.insert(changeSet, {item, newIconId, true})
+			table.insert(changeSet, {instanceId, newIconId, true, item.link})
 		end
 	end
 end
@@ -269,15 +272,15 @@ function AGplugFCOIS.applyChangeSet(changeSet)
 	if #changeSet == 0 then
 		return
 	end
-	
+
 	local addonName = "AlphaGear2"
 
-	FCOIS.UseTemporaryUniqueIds(addonName, true)
+	-- FCOIS.UseTemporaryUniqueIds(addonName, true)
 
 	for _, changeRow in pairs(changeSet) do
-		FCOIS.MarkItemByItemInstanceId(changeRow[1].id, changeRow[2], changeRow[3], changeRow[1].link, nil, addonName)
+		FCOIS.MarkItemByItemInstanceId(changeRow[1], changeRow[2], changeRow[3], changeRow[4], nil, addonName, true)
 	end
 
-	FCOIS.UseTemporaryUniqueIds(addonName, false)
+	-- FCOIS.UseTemporaryUniqueIds(addonName, false)
 	AGplugFCOIS.updateInventoryList()
 end
