@@ -569,9 +569,9 @@ function AG.OnGearButtonMouseDown(self, button, ctrl, alt, shift)
     local x = self.index
     if button == 2 then
         -- clear slected gear set item
-        if AGD.GetProfile().gear[nr][x] ~= 0 then
+        if (IsNonEmpty(AGD.GetProfile().gear[nr][x])) then
             AG.handlePreChangeGearSetItems(nr)
-            AGD.GetProfile().gear[nr][x] = { id = 0, link = 0 }
+            AGD.GetProfile().gear[nr][x] = nil
             AG.handlePostChangeGearSetItems(nr)
             AG.ShowButton(self)
         end
@@ -3973,7 +3973,7 @@ function AG.MenuAction(nr)
                     local uid, _, itemLink = AG.GetIdTypeAndLink(BAG_WORN, SLOTS[x][1])
                     AGD.GetProfile().gear[MENU.nr][x] = { id = uid, link = itemLink }
                 else
-                    AGD.GetProfile().gear[MENU.nr][x] = { id = 0, link = 0 }
+                    AGD.GetProfile().gear[MENU.nr][x] = nil
                 end
 
                 AG.ShowButton(WM:GetControlByName('AG_Button_Gear_'..MENU.nr..'_'..x))
