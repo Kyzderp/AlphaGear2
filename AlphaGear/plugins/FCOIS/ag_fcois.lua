@@ -3,6 +3,7 @@
 ------------------------------------------------------------------------------------------------------------------------
 AG = AG or {}
 AG.plugins = AG.plugins or {}
+local AGD = AG.Database
 
 -- TODO use Custom Events
 -- CALLBACK_MANAGER:RegisterCallback("uniqueCustomEventName", functionWithCustomSignature)
@@ -46,6 +47,10 @@ local function trace(fmt, ...)
 	end
 end
 
+local function IsNonEmpty(val)
+    return val ~= nil and val ~= 0 and val ~= false
+end
+
 --Check if the addon FCOItemSaver is enabled and if the functions to mark items in the inventory are given
 function AGplugFCOIS.isAddonReady()
 	return (FCOIS ~= nil and FCOIS.MarkItem ~= nil) or false
@@ -65,17 +70,17 @@ function AGplugFCOIS.updateInventoryList()
 end
 
 -- returns the FCOIS icon id of the set or 0 if it isn't assinged
-function AGplugFCOIS.getFCOISIconId(setData)
-	-- initialize structure 
-	setData["FCOIS"] = setData["FCOIS"] or {}
-	return setData["FCOIS"]["icon"] or 0
+function AGplugFCOIS.getFCOISIconId(build)
+	-- initialize structure
+	build.FCOIS = build.FCOIS or {}
+	return build.FCOIS.icon or 0
 end
 
 -- sets the new FCOIS icon id to the set
-function AGplugFCOIS.setFCOISIconId(setData, newIconId)
-	-- initialize structure 
-	setData["FCOIS"] = setData["FCOIS"] or {}
-	setData["FCOIS"]["icon"] = newIconId
+function AGplugFCOIS.setFCOISIconId(build, newIconId)
+	-- initialize structure
+	build.FCOIS = build.FCOIS or {}
+	build.FCOIS.icon = newIconId
 end
 
 
@@ -140,13 +145,12 @@ end
 
 function AGplugFCOIS.computeChanges(usageMap, currentBuildId, iconId, useIconIdAsNew, buildIdsToIgnore)
 	-- gather items from build
-	local agModel = AG.setdata
-	local build = agModel[currentBuildId].Set
+	local build = AGD.GetProfile().builds[currentBuildId]
 	local gearSetId = build.gear
 	if gearSetId == 0 then
 		return
 	end
-	local gearSet = agModel[gearSetId].Gear
+	local gearSet = AGD.GetProfile().gear[gearSetId]
 
 	local newIconId = iconId
 	local oldIconId = AGplugFCOIS.getFCOISIconId(build)
@@ -169,7 +173,7 @@ function AGplugFCOIS.computeChanges(usageMap, currentBuildId, iconId, useIconIdA
 	for slot = firstSlot, lastSlot do
 		local item = gearSet[slot]
 
-		if item.id ~= 0 then
+		if (item and IsNonEmpty(item.id)) then
 			AGplugFCOIS.computeChangeCore(usageMap, buildIdsToIgnore, oldIconId, newIconId, item, changeSet)
 		end
 	end
@@ -180,7 +184,7 @@ end
 function AGplugFCOIS.computeSingleChange(usageMap, currentBuildId, oldIconId, newIconId, item)
 	local changeSet = {}
 
-	if item.id ~= 0 then
+	if (item and IsNonEmpty(item.id)) then
 		AGplugFCOIS.computeChangeCore(usageMap, {currentBuildId}, oldIconId, newIconId, item, changeSet)
 	end
 
@@ -191,11 +195,13 @@ end
 -- usagemap: item-Id -> {pid = profileid, bid = buildid}
 function AGplugFCOIS.computeChangeCore(usageMap, buildIdsToIgnore, oldIconId, newIconId, item, changeSet)
 
-	-- TODO: add profiles in usagemap
+	-- TODO: add profiles in usagemap -- kyzTODO: what does this mean? usageMap already contains all AG profiles, or is this FCO profiles or something?
+
+	local currentProfileId = AGD.GetCharacter().currentProfileId
 
 	local function ignore(buildInfo) 
 		for _, v in pairs(buildIdsToIgnore) do 
-			if v == buildInfo.bid and AG.setdata.currentProfileId == buildInfo.pid then 
+			if v == buildInfo.bid and currentProfileId == buildInfo.pid then 
 				return true 
 			end 
 		end
@@ -216,13 +222,9 @@ function AGplugFCOIS.computeChangeCore(usageMap, buildIdsToIgnore, oldIconId, ne
 			if not ignore(buildInfo) then
 				-- get iconid from other build.
 
-				if buildInfo.pid == AG.setdata.currentProfileId then
-					agModel = AG.setdata
-				else
-					agModel = AG.setdata.profiles[buildInfo.pid].setdata
-				end
+				local agModel = AGD.GetProfile(buildInfo.pid)
 			
-				local otherBuild = agModel[buildInfo.bid].Set
+				local otherBuild = agModel.builds[buildInfo.bid]
 
 				if otherBuild["FCOIS"] ~= nil and otherBuild["FCOIS"]["icon"] ~= nil then
 					local otherIconId = otherBuild["FCOIS"]["icon"]

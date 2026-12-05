@@ -1801,13 +1801,13 @@ function AG.ComputeItemUsageMap()
             for buildId, build in ipairs(agModel.builds) do
                 local gearSetId = build.gear
 
-                if gearSetId > 0 then
+                if (IsNonEmpty(gearSetId)) then
                     local gearSet = agModel.gear[gearSetId]
 
                     for slot = 1, 16 do
                         local item = gearSet[slot]
 
-                        if IsNonEmpty(item.id) then
+                        if (IsNonEmpty(item) and IsNonEmpty(item.id)) then
 
                             local buildIds = usageMap[item.id]
                             if buildIds == nil then

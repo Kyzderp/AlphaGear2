@@ -34,6 +34,7 @@ local function IsBuildEmpty(tab)
         and (tab.DCPSlotSetGreen == nil or tab.DCPSlotSetGreen == -1)
         and (tab.DCPSlotSetBlue == nil or tab.DCPSlotSetBlue == -1)
         and (tab.DCPSlotSetRed == nil or tab.DCPSlotSetRed == -1)
+        and (tab.FCOIS == nil or tab.FCOIS.icon == nil or tab.FCOIS.icon == 0)
 end
 AGD.IsBuildEmpty = IsBuildEmpty
 
