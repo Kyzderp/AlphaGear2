@@ -5,7 +5,7 @@ local AGD = AG.Database
 
 AG.name = 'AlphaGear'
 AG.displayname = 'AlphaGear 2'
-AG.version = 'v8.0.0-alpha3'
+AG.version = 'v8.0.0-alpha4'
 AG.author = 'mesota, Kyzeragon'
 AG.init = false
 AG.pendingSet = -1
