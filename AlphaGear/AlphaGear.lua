@@ -3862,7 +3862,8 @@ function AG.UpdateSwapMessage()
         else
             local pslot = {1,3}
 
-            if IsNonEmpty(set.gear) and IsNonEmpty(AGD.GetProfile().gear[set.gear]) and IsNonEmpty(AGD.GetProfile().gear[set.gear][pslot[pair]].id) then
+            local gearSet = AGD.GetProfile().gear[set.gear]
+            if IsNonEmpty(set.gear) and IsNonEmpty(gearSet) and gearSet[pslot[pair]] and IsNonEmpty(gearSet[pslot[pair]].id) then
                 tex = Zero(set.icon[pair]) or AG.GetSetIcon(set.gear,pair)
             else
                 tex = Zero(set.icon[pair]) or 'AlphaGear/asset/nothing.dds'
