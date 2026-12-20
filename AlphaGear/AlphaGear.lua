@@ -4453,11 +4453,15 @@ function AG.LoadProfile(profileId)
 end
 
 
---- loads profile with the bindId profileBindId as current set-list.
--- stores the current set-list under its profileId
--- TODO: why is this needed?
+-- Keybind load profiles should be done by the index in which they appear in the dropdown
 function AG.LoadProfileByBindID(profileBindId)
-    AG.LoadProfile(profileBindId)
+    local profileIds = GetSortedProfileIds()
+    local profileId = profileIds[profileBindId]
+    if (not profileId) then
+        AG.msg("|cFF0000No profile at index " .. profileBindId .. " to load")
+        return
+    end
+    AG.LoadProfile(profileId)
 end
 
 --- load the next profile according to sort-order
