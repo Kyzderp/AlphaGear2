@@ -67,6 +67,7 @@ function AGplugFCOIS.updateInventoryList()
 		return
 	end
 	FCOIS.FilterBasics(false)
+	FCOIS.CountAndUpdateEquippedArmorTypes(true)
 end
 
 -- returns the FCOIS icon id of the set or 0 if it isn't assinged
@@ -251,39 +252,49 @@ function AGplugFCOIS.computeChangeCore(usageMap, buildIdsToIgnore, oldIconId, ne
 	end
 
 	if removeOldIcon or addNewIcon then
-		-- AlphaGear saves gear items by unique ID (see: GetIdTypeAndLink()) but FCOIS appears to no longer work for unique IDs, even when using UseTemporaryUniqueIds()
-		local bagId, slotIndex = AG.GetItemFromBag(item.id)
-		if (bagId) then
-			local instanceId = GetItemInstanceId(bagId, slotIndex)
+		-- AlphaGear saves gear items by unique ID (see: GetIdTypeAndLink())
+		-- But when FCOIS is set to "Use unique item IDs OFF" (the default), it appears to no longer work for unique IDs, even when using UseTemporaryUniqueIds()
 
+		local uniqueIdOrBagId
+		local slotIndex -- not used if just using uniqueId
+		if (FCOIS.settingsVars.settings.useUniqueIds and FCOIS.settingsVars.settings.uniqueItemIdType == FCOIS_CON_UNIQUE_ITEMID_TYPE_REALLY_UNIQUE) then
+			-- Use unique item IDs ON && ZOs unique ID
+			uniqueIdOrBagId = item.id
+		else
+			-- Use unique item IDs OFF || FCOIS unique ID
+			local bagId, slot = AG.GetItemFromBag(item.id)
+			if (bagId) then
+				uniqueIdOrBagId = bagId
+				slotIndex = slot
+			end
+		end
+
+		if (uniqueIdOrBagId) then
 			if removeOldIcon then
-				table.insert(changeSet, {instanceId, oldIconId, false, item.link})
+				table.insert(changeSet, {uniqueIdOrBagId, oldIconId, false, item.link, slotIndex})
 			end
 
 			if addNewIcon then
-				table.insert(changeSet, {instanceId, newIconId, true, item.link})
+				table.insert(changeSet, {uniqueIdOrBagId, newIconId, true, item.link, slotIndex})
 			end
 		end
 	end
 end
 
 --- Applies changes in bulk mode
--- changeset consists of rows {item, iconid, show}
--- item has id and link as fields
 function AGplugFCOIS.applyChangeSet(changeSet)
 	trace("AGplugFCOIS.applyChangeSet() - changes: %d", #changeSet)
 	if #changeSet == 0 then
 		return
 	end
 
-	local addonName = "AlphaGear2"
-
-	-- FCOIS.UseTemporaryUniqueIds(addonName, true)
-
-	for _, changeRow in pairs(changeSet) do
-		FCOIS.MarkItemByItemInstanceId(changeRow[1], changeRow[2], changeRow[3], changeRow[4], nil, addonName, true)
+	for i, changeRow in ipairs(changeSet) do
+		if (#changeRow == 5) then -- not unique item IDs, or FCOIS unique ID
+			FCOIS.MarkItem(changeRow[1], changeRow[5], changeRow[2], changeRow[3])
+		else -- ZOs unique ID
+			FCOIS.MarkItemByItemInstanceId(changeRow[1], changeRow[2], changeRow[3], changeRow[4], nil, nil)
+		end
 	end
 
-	-- FCOIS.UseTemporaryUniqueIds(addonName, false)
 	AGplugFCOIS.updateInventoryList()
 end
