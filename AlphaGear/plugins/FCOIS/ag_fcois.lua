@@ -252,14 +252,17 @@ function AGplugFCOIS.computeChangeCore(usageMap, buildIdsToIgnore, oldIconId, ne
 
 	if removeOldIcon or addNewIcon then
 		-- AlphaGear saves gear items by unique ID (see: GetIdTypeAndLink()) but FCOIS appears to no longer work for unique IDs, even when using UseTemporaryUniqueIds()
-		local instanceId = GetItemInstanceId(AG.GetItemFromBag(item.id))
+		local bagId, slotIndex = AG.GetItemFromBag(item.id)
+		if (bagId) then
+			local instanceId = GetItemInstanceId(bagId, slotIndex)
 
-		if removeOldIcon then
-			table.insert(changeSet, {instanceId, oldIconId, false, item.link})
-		end
+			if removeOldIcon then
+				table.insert(changeSet, {instanceId, oldIconId, false, item.link})
+			end
 
-		if addNewIcon then
-			table.insert(changeSet, {instanceId, newIconId, true, item.link})
+			if addNewIcon then
+				table.insert(changeSet, {instanceId, newIconId, true, item.link})
+			end
 		end
 	end
 end
