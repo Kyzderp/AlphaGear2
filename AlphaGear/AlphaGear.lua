@@ -3958,7 +3958,7 @@ function AG.MenuAction(nr)
                 AG.ShowButton(WM:GetControlByName('AG_Button_Gear_'..MENU.nr..'_'..z))
             end
             AG.handlePostChangeGearSetItems(MENU.nr)
-
+            AG.UpdateGearBorder(MENU.nr)
         else
             for z = 1,6 do
                 AGD.GetProfile().skillbars[MENU.nr][z] = sourceProfile.skillbars[MENU.copySourceSetId][z]
