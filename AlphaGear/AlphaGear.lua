@@ -991,6 +991,7 @@ end
 local function OnGearBarClicked(self, button, ctrl, alt, shift)
     local nr = self.nr
     if (button == 3 or (button == 2 and shift)) then
+        local isBanking = IMGR:IsBanking()
         AG.DrawMenu(self, {
             false,
             false,
@@ -1004,10 +1005,10 @@ local function OnGearBarClicked(self, button, ctrl, alt, shift)
             (nr > 1) and "Move up" or {"Move up"},
             (nr < #AGD.GetProfile().gear) and "Move down" or {"Move down"},
             (#AGD.GetProfile().gear > 1) and "Delete gear set" or {"Delete gear set"},
-            "Deposit this and above",
-            "Deposit this and below",
-            "Withdraw this and above",
-            "Withdraw this and below",
+            isBanking and "Deposit this and above" or {"Deposit this and above"},
+            isBanking and "Deposit this and below" or {"Deposit this and below"},
+            isBanking and "Withdraw this and above" or {"Withdraw this and above"},
+            isBanking and "Withdraw this and below" or {"Withdraw this and below"},
         })
         MENU.nr = nr
         MENU.type = AG.MENU_TYPE_GEAR_ADV
