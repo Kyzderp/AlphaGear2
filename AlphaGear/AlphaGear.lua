@@ -4686,6 +4686,13 @@ function AG:Initialize()
     -- EM:RegisterForEvent("AG_GAMESTYLE_CHANGED", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, AG.OnGamepadPreferredModeChanged)
     EM:RegisterForEvent("AG_SCREEN_SIZE_CHANGED", EVENT_SCREEN_RESIZED, AG.OnScreenResized)
 
+    local function UpdateSkillsTimeout()
+        EM:UnregisterForUpdate("AGUpdateSkillsTimeout", 500, UpdateSkillsTimeout)
+        UpdateSkillButtons()
+    end
+    EM:RegisterForEvent("AG4", EVENT_SKILL_ABILITY_PROGRESSIONS_UPDATED, function()
+        EM:RegisterForUpdate("AGUpdateSkillsTimeout", 500, UpdateSkillsTimeout)
+    end)
 
     -- EM:RegisterForEvent("AG4", EVENT_OUTFIT_EQUIP_RESPONSE, AG.ShowOutfits)
     -- EM:RegisterForEvent("AG4", EVENT_OUTFIT_CHANGE_RESPONSE, AG.ShowOutfits)
